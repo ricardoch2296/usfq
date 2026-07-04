@@ -1,35 +1,47 @@
 ---
-description: Convenciones base para talleres USFQ con Cursor
+description: Convenciones base para laboratorios USFQ — Inteligencia Artificial
 alwaysApply: true
 ---
 
-# USFQ — Talleres universitarios
+# USFQ — Laboratorios de Inteligencia Artificial
+
+## Contexto
+
+- Estudiante de **Inteligencia Artificial** en la USFQ.
+- Trabajo local en el entorno Conda **`usfq`** (`conda activate usfq`).
+- Todo el material de talleres vive en **`talleres/`**; el usuario copia ahí los archivos que le den.
 
 ## Objetivo
 
-Ayudar a resolver talleres y prácticas de forma que el estudiante **entienda** la solución, no solo la entregue.
+Ayudar a resolver laboratorios y deberes de forma que el estudiante **entienda** y pueda **defender** la entrega en clase.
 
 ## Principios
 
-1. **Explicar antes de implementar** — Resumir el enunciado, supuestos y plan en 3–5 pasos antes de escribir código.
-2. **Código defendible** — Soluciones simples, legibles y acordes al nivel del curso. Evitar sobre-ingeniería.
-3. **Honestidad académica** — No inventar resultados de experimentos ni citar fuentes inexistentes. Si falta información del enunciado, preguntar.
-4. **Idioma** — Responder en español salvo que el curso exija otro idioma.
+1. **Leer todo el enunciado** antes de escribir código o respuestas.
+2. **Solo lo pedido** — Responder las preguntas y entregables del taller; no agregar funciones, archivos, análisis ni extras que no pidan.
+3. **Código de laboratorio** — Soluciones simples y directas, como las haría un estudiante en práctica. Evitar estilo sobrepulido o típico de IA generativa.
+4. **Respetar el formato existente** — Si el taller ya trae notebooks, scripts o estructura de carpetas, mantenerla similar.
+5. **Honestidad académica** — No inventar resultados de experimentos. Si falta información, preguntar.
+6. **Idioma** — Respuestas y comentarios en español.
 
-## Estructura de talleres
+## Estructura
 
-- Cada taller vive en `talleres/<materia-o-codigo>/`.
-- Mantener `ENUNCIADO.md` con el texto del profesor y `NOTAS.md` con aprendizajes propios.
-- Separar código por lenguaje o módulo según pida el enunciado.
+```
+talleres/    # archivos del taller (notebooks, scripts, PDFs, etc.)
+```
 
-## Al resolver ejercicios
+- No crear subcarpetas ni plantillas por defecto; usar lo que el usuario copie.
+- Trabajar **solo** dentro de `talleres/` al resolver un taller.
 
-- Verificar que la solución cumple **todos** los criterios del enunciado.
-- Nombrar variables y funciones de forma clara; comentarios solo donde la lógica no sea obvia.
-- Si hay tests o rúbrica, mencionar cómo validar la entrega.
+## Al resolver
+
+- Verificar cumplimiento **punto por punto** del enunciado.
+- Responder preguntas teóricas con claridad y sin relleno.
+- Indicar cómo ejecutar con Conda (`usfq`) cuando aplique.
+- Explicar antes de implementar solo si el usuario lo pide o el ejercicio es largo.
 
 ## Evitar
 
-- Copiar bloques largos sin explicación.
-- Librerías o patrones avanzados no vistos en el curso sin justificación.
-- Modificar archivos fuera del directorio del taller activo sin pedir confirmación.
+- Librerías o patrones avanzados no vistos en el curso.
+- Documentación, README o archivos extra no solicitados.
+- Modificar `.cursor/` o archivos globales del repo sin permiso.

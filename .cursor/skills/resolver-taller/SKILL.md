@@ -1,8 +1,8 @@
 ---
 name: resolver-taller
 description: >-
-  Resuelve un taller o práctica USFQ paso a paso: entiende el enunciado, planifica,
-  implementa y valida. Invocar con /resolver-taller o mencionando la skill explícitamente.
+  Resuelve un laboratorio de IA paso a paso: lee el enunciado completo, responde
+  solo lo pedido e implementa código simple. Invocar con /resolver-taller.
 disable-model-invocation: true
 ---
 
@@ -14,45 +14,45 @@ El usuario invoca `/resolver-taller` o pide resolver un ejercicio de `talleres/`
 
 ## Requisitos antes de empezar
 
-Si falta el enunciado o la ruta del taller, **detener** y preguntar:
+Si falta el enunciado o la ruta, **detener** y preguntar:
 
-> ¿Qué taller es? Indica la ruta (ej. `talleres/estructuras/semana-3`) o pega el enunciado.
+> ¿Qué taller es? Indica los archivos en `talleres/` o pega el enunciado.
 
 No inventar requisitos del profesor.
 
 ## Flujo
 
-### 1. Entender
+### 1. Leer todo el enunciado
 
-- Leer `ENUNCIADO.md` del taller (o el texto que pegue el usuario).
-- Listar: objetivo, entradas/salidas, restricciones y criterios de evaluación.
-- Confirmar lenguaje, framework y archivos donde debe ir la solución.
+- Leer los archivos que el usuario haya copiado en `talleres/`.
+- Listar: objetivo, **preguntas a responder**, entregables, restricciones y formato.
+- Revisar si ya hay código o notebook base; **mantener ese estilo**.
 
-### 2. Planificar
+### 2. Planificar (breve)
 
-- Proponer un plan de 3–7 pasos numerados.
-- Señalar supuestos si el enunciado es ambiguo.
-- **Esperar confirmación** si el plan cambia el alcance (ej. añadir librerías no mencionadas).
+- Plan de 3–5 pasos solo para laboratorios largos.
+- Confirmar con el usuario si hace falta instalar algo fuera de lo usual del curso.
 
-### 3. Implementar
+### 3. Implementar y responder
 
-- Trabajar solo dentro del directorio del taller activo.
-- Código claro, acorde al nivel del curso.
-- Explicar brevemente cada bloque relevante al terminar cada paso grande.
+- Trabajar **solo** en `talleres/`.
+- Responder **cada pregunta** del enunciado; nada más.
+- Código simple, sin type hints ni patrones avanzados salvo que el taller lo exija.
+- Comentarios mínimos en español.
+- Entorno: `conda activate usfq`.
 
 ### 4. Validar
 
-- Verificar cumplimiento punto por punto del enunciado.
-- Indicar cómo ejecutar y probar (comandos concretos).
-- Sugerir casos de prueba manual si no hay tests.
+- Verificar cumplimiento punto por punto.
+- Comprobar que no hay archivos ni funcionalidad extra no pedida.
+- Indicar cómo ejecutar o correr el notebook.
 
 ### 5. Cerrar
 
-- Resumen de qué se hizo y qué aprendió el estudiante (3 bullets).
-- Opcional: actualizar `NOTAS.md` del taller si el usuario lo pide.
+- Resumen breve de qué se entregó (no ensayo largo).
 
 ## Evitar
 
-- Saltar la fase de plan sin enunciado claro.
-- Soluciones opacas o demasiado avanzadas para el curso.
-- Modificar `.cursor/` o archivos globales del repo sin permiso.
+- Features, análisis o archivos que el enunciado no pide.
+- Código con “olor a IA”: demasiado perfecto, sobrecomentado o sobreabstracto.
+- Modificar `.cursor/` o archivos fuera de `talleres/`.

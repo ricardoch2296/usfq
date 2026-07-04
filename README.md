@@ -1,42 +1,55 @@
-# usfq — Talleres universitarios con Cursor
+# usfq — Laboratorios de IA con Cursor
 
-Repositorio personal para resolver talleres y prácticas de la USFQ con configuración de **Cursor** (rules, skills y convenciones).
+Repositorio personal para laboratorios y deberes de **Inteligencia Artificial** (USFQ), con configuración de Cursor (rules y skills).
+
+## Entorno
+
+```powershell
+conda activate usfq
+```
 
 ## Estructura
 
 ```
 usfq/
 ├── .cursor/
-│   ├── rules/          # Reglas que Cursor aplica en cada sesión
+│   ├── rules/          # Reglas del proyecto (estilo laboratorio IA)
 │   └── skills/         # Flujos invocables (/nombre-skill)
-├── talleres/           # Un subdirectorio por materia o taller
-│   └── _plantilla/     # Copia esto al empezar un taller nuevo
+├── talleres/           # Copias aquí los archivos del taller
 └── README.md
 ```
 
 ## Uso rápido
 
-1. Clona o abre esta carpeta en Cursor.
-2. Crea un taller: copia `talleres/_plantilla` → `talleres/nombre-materia`.
-3. Pega el enunciado en `talleres/.../ENUNCIADO.md`.
-4. Invoca la skill **`/resolver-taller`** con el contexto del taller.
+1. Abre esta carpeta en Cursor.
+2. Copia los archivos del taller directamente en `talleres/`.
+3. Invoca **`/resolver-taller`** o pega el enunciado en el chat.
 
-## Skills disponibles
+## Skills
 
 | Skill | Cuándo usarla |
 |-------|----------------|
-| `/resolver-taller` | Resolver un ejercicio paso a paso con explicación |
-| `/explicar-codigo` | Entender código existente sin modificarlo |
-| `/revisar-entrega` | Revisar antes de entregar (calidad, requisitos, estilo) |
+| `/resolver-taller` | Resolver un laboratorio paso a paso |
+| `/explicar-codigo` | Entender código sin modificarlo |
+| `/revisar-entrega` | Revisar antes de entregar |
+| `/servidor-u-gpu` | Conectar al servidor U (GPU, SSH, Docker, tmux) |
 
-## Sincronizar con GitHub
+## GitHub
+
+Repositorio: https://github.com/ricardoch2296/usfq
 
 ```powershell
-git remote add origin https://github.com/ricardo2296/usfq.git
-git push -u origin main
+git push
 ```
 
-## Notas
+## Servidor U (GPU)
 
-- Las reglas en `.cursor/rules/` priorizan aprendizaje: explicaciones claras y código que puedas defender en clase.
-- No subas credenciales, datos personales ni material con copyright de la universidad sin permiso.
+Para entrenamientos pesados, usa `/servidor-u-gpu`. Requiere VPN activa y extensiones Remote SSH + Docker en Cursor.
+
+Credenciales del servidor U en `.env.prod` (copiar desde `.env.prod.example`). Ese archivo no se sube a Git.
+
+## Convenciones
+
+- Código simple, sin tipado ni extras innecesarios.
+- Solo lo que pide el enunciado; comentarios mínimos en español.
+- Mantener el formato del taller si ya trae plantilla o código base.

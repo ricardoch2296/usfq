@@ -1,8 +1,8 @@
 ---
 name: revisar-entrega
 description: >-
-  Revisa una entrega de taller antes de subirla: cumplimiento del enunciado, errores
-  comunes, estilo y checklist de entrega. Invocar con /revisar-entrega.
+  Revisa una entrega de laboratorio antes de subirla: cumplimiento del enunciado,
+  estilo estudiantil y checklist. Invocar con /revisar-entrega.
 disable-model-invocation: true
 ---
 
@@ -10,26 +10,33 @@ disable-model-invocation: true
 
 ## Cuándo usar
 
-Antes de entregar un taller: `/revisar-entrega`.
+Antes de entregar un laboratorio: `/revisar-entrega`.
 
 ## Checklist
 
 ### Cumplimiento
 
-- [ ] Todos los puntos del enunciado están cubiertos.
-- [ ] Formatos de archivo y nombres pedidos por el profesor.
-- [ ] Límites (páginas, líneas, librerías permitidas) respetados.
+- [ ] Todas las **preguntas** del enunciado tienen respuesta.
+- [ ] Entregables y formatos pedidos por el profesor.
+- [ ] Límites (páginas, librerías, archivos) respetados.
+- [ ] Nada extra que no pidieran.
+
+### Estilo laboratorio
+
+- [ ] Código simple; sin type hints ni complejidad innecesaria.
+- [ ] Coherente con plantilla o código base del taller si existía.
+- [ ] Comentarios mínimos y en español.
+- [ ] No parece generado con exceso de “pulido” de IA.
 
 ### Calidad
 
-- [ ] El código compila/ejecuta con las instrucciones documentadas.
-- [ ] Sin código muerto ni prints de debug innecesarios.
-- [ ] Nombres y estructura coherentes con el curso.
+- [ ] Ejecuta con `conda activate usfq` (o el comando que indique el taller).
+- [ ] Sin prints de debug ni código muerto.
 
 ### Académico
 
+- [ ] Resultados reales o claramente marcados como pendientes de correr.
 - [ ] Referencias citadas si el taller lo exige.
-- [ ] No hay plagio evidente de snippets sin atribución cuando corresponda.
 
 ## Formato de respuesta
 

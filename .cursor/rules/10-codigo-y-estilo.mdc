@@ -1,5 +1,5 @@
 ---
-description: Estilo de código para entregables de talleres
+description: Estilo de código para laboratorios de IA — simple y natural
 alwaysApply: true
 ---
 
@@ -7,34 +7,37 @@ alwaysApply: true
 
 ## General
 
-- Preferir la versión más simple que cumpla el enunciado.
-- Una función = una responsabilidad clara.
-- Manejar errores solo donde el enunciado o el lenguaje lo exijan de forma explícita.
+- La versión **más simple** que cumpla el enunciado.
+- Código legible de laboratorio universitario, no de producción.
+- Una función = una tarea clara; sin abstracciones innecesarias.
+- Manejar errores solo si el enunciado o el lenguaje lo exigen.
 
-## Por lenguaje (usar el que aplique al taller)
+## Tono del código (importante)
 
-### Python
+- Debe parecer trabajo de estudiante: directo, sin sobre-ingeniería.
+- Evitar patrones “de tutorial avanzado” (factories, decoradores extra, capas de más).
+- Si el taller ya tiene código de ejemplo o plantilla, **seguir ese estilo** (nombres, estructura, librerías).
 
-- PEP 8, type hints cuando el curso los use.
-- `if __name__ == "__main__":` para scripts ejecutables.
-- Dependencias en `requirements.txt` si el taller lo requiere.
+## Comentarios
 
-### Java / C#
+- **Solo cuando sea estrictamente necesario** (lógica no obvia, fórmula del curso, paso clave).
+- Breves y en **español**.
+- No comentar lo evidente (`# suma los valores` sobre un `sum()`).
 
-- Respetar convenciones del lenguaje (PascalCase clases, camelCase métodos).
-- Paquetes/namespaces alineados con la estructura del proyecto del curso.
+## Python (principal en IA)
 
-### JavaScript / TypeScript
+- Código simple; **sin type hints** salvo que el curso o el taller los exijan.
+- PEP 8 básico; nada de anotaciones elaboradas ni dataclasses si no hacen falta.
+- Notebooks: celdas concisas; markdown solo para respuestas que pida el enunciado.
+- `if __name__ == "__main__":` solo en scripts ejecutables sueltos.
+- Entorno: **`conda activate usfq`** antes de ejecutar.
 
-- Preferir `const`; async/await sobre callbacks anidados.
-- Si es web, HTML semántico y CSS organizado.
+## Otros lenguajes
 
-### SQL
+- Usar el que pida el taller; respetar convenciones del curso.
+- SQL: palabras reservadas en mayúsculas, indentación legible.
 
-- Palabras reservadas en mayúsculas; indentación legible.
-- Comentarios breves en consultas complejas.
+## Documentación
 
-## Documentación mínima
-
-- README por taller solo si el enunciado pide entrega con instrucciones de ejecución.
-- Incluir cómo correr: comando, versión de runtime y archivos de entrada/salida esperados.
+- README o archivos de documentación **solo si el enunciado lo pide**.
+- Incluir comando de ejecución y entorno (`conda activate usfq`) cuando sea relevante.

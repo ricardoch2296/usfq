@@ -1,0 +1,8 @@
+# Generar ~/.ssh/config
+# IP según SSH_SERVER_NAME en .env.prod (H200 → 172.28.230.10)
+
+Host h200-usfq
+    HostName 172.28.230.10
+    User rchaves
+
+# Conectar: ssh h200-usfq
