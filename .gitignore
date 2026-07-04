@@ -1,0 +1,31 @@
+# Entornos y dependencias
+.env
+.env.*
+!.env.example
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Talleres locales (código de entregas; no subir datos sensibles)
+**/entregas/
+**/*.pdf
+**/*.docx
+
+# Logs y temporales
+*.log
+.cursor/plans/
+.github/issue-draft.md

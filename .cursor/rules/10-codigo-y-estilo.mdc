@@ -1,0 +1,40 @@
+---
+description: Estilo de código para entregables de talleres
+alwaysApply: true
+---
+
+# Estilo y calidad en entregables
+
+## General
+
+- Preferir la versión más simple que cumpla el enunciado.
+- Una función = una responsabilidad clara.
+- Manejar errores solo donde el enunciado o el lenguaje lo exijan de forma explícita.
+
+## Por lenguaje (usar el que aplique al taller)
+
+### Python
+
+- PEP 8, type hints cuando el curso los use.
+- `if __name__ == "__main__":` para scripts ejecutables.
+- Dependencias en `requirements.txt` si el taller lo requiere.
+
+### Java / C#
+
+- Respetar convenciones del lenguaje (PascalCase clases, camelCase métodos).
+- Paquetes/namespaces alineados con la estructura del proyecto del curso.
+
+### JavaScript / TypeScript
+
+- Preferir `const`; async/await sobre callbacks anidados.
+- Si es web, HTML semántico y CSS organizado.
+
+### SQL
+
+- Palabras reservadas en mayúsculas; indentación legible.
+- Comentarios breves en consultas complejas.
+
+## Documentación mínima
+
+- README por taller solo si el enunciado pide entrega con instrucciones de ejecución.
+- Incluir cómo correr: comando, versión de runtime y archivos de entrada/salida esperados.

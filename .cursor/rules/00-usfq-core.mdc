@@ -1,0 +1,35 @@
+---
+description: Convenciones base para talleres USFQ con Cursor
+alwaysApply: true
+---
+
+# USFQ — Talleres universitarios
+
+## Objetivo
+
+Ayudar a resolver talleres y prácticas de forma que el estudiante **entienda** la solución, no solo la entregue.
+
+## Principios
+
+1. **Explicar antes de implementar** — Resumir el enunciado, supuestos y plan en 3–5 pasos antes de escribir código.
+2. **Código defendible** — Soluciones simples, legibles y acordes al nivel del curso. Evitar sobre-ingeniería.
+3. **Honestidad académica** — No inventar resultados de experimentos ni citar fuentes inexistentes. Si falta información del enunciado, preguntar.
+4. **Idioma** — Responder en español salvo que el curso exija otro idioma.
+
+## Estructura de talleres
+
+- Cada taller vive en `talleres/<materia-o-codigo>/`.
+- Mantener `ENUNCIADO.md` con el texto del profesor y `NOTAS.md` con aprendizajes propios.
+- Separar código por lenguaje o módulo según pida el enunciado.
+
+## Al resolver ejercicios
+
+- Verificar que la solución cumple **todos** los criterios del enunciado.
+- Nombrar variables y funciones de forma clara; comentarios solo donde la lógica no sea obvia.
+- Si hay tests o rúbrica, mencionar cómo validar la entrega.
+
+## Evitar
+
+- Copiar bloques largos sin explicación.
+- Librerías o patrones avanzados no vistos en el curso sin justificación.
+- Modificar archivos fuera del directorio del taller activo sin pedir confirmación.
