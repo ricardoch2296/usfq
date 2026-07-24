@@ -1,0 +1,61 @@
+cells 60
+  0 [mark out=False] *<small>Last updated: 2026-07-09 23:11:01 UTC | Student Version (No Solutions)</small>*
+  1 [mark out=False] **Student Version** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **Instructor Version**
+  2 [mark out=False] # CRNN using PyTorch Lightning
+  3 [mark out=False] ## Installing and importing libraries
+  4 [code out=True] import os
+  5 [mark out=False] **PyDub** is a Python library for audio manipulation that makes it easy to work with audio files. It allows you to load,
+  6 [code out=True] !pip install pydub
+  7 [code out=True] !pip install torchinfo
+  8 [code out=True] import os
+  9 [code out=True] import os
+ 10 [code out=False] import time
+ 11 [mark out=False] ## Defining the network hyperparameters
+ 12 [code out=False] BATCH_SIZE = 32
+ 13 [mark out=False] ## Preparing the dataset: UrbanSound8k
+ 14 [code out=True] import os
+ 15 [code out=True] all_csv = pd.read_csv(ANNOTATIONS_FILE)
+ 16 [code out=True] # Class distribution
+ 17 [code out=True] # Compute the duration of each audio clip in seconds
+ 18 [code out=True] fold = f"fold{all_csv.iloc[0, 5]}"
+ 19 [code out=True] # Load the audio file
+ 20 [code out=True] # Define the mel spectrogram computation as a transformation
+ 21 [code out=True] def calculate_mel_spec_dims(max_len_sec, sample_rate, hop_length, n_mels):
+ 22 [mark out=False] ### Relationship between MAX_LEN_SEC and the mel spectrogram dimensions
+ 23 [code out=True] waveform.shape # torch.Size([2, 14004]) stereo
+ 24 [code out=True] mel_spectrogram_db.shape #waveform.shape # torch.Size([2, 14004]) stereo
+ 25 [mark out=False] ### Defining the Dataset class for UrbanSound8k
+ 26 [code out=False] class UrbanSoundDataset(Dataset):
+ 27 [mark out=False] ### Batching variable-length clips: a custom `collate_fn`
+ 28 [code out=False] def pad_collate_fn(batch):
+ 29 [code out=False] # Initialize the dataset class
+ 30 [code out=True] print("Number of samples in the dataset:", len(us8k_dataset))
+ 31 [code out=True] for signal, lengths, mask, label in us8k_dataloader:  # signal is a padded batch
+ 32 [code out=True] # Dimensions of one collated batch
+ 33 [code out=True] # Validate that the batch dimensions are consistent with the expected ones.
+ 34 [mark out=False] ### Defining the UrbanSound8k DataModule for Lightning
+ 35 [code out=False] class UrbanSound8KDataModule(pl.LightningDataModule):
+ 36 [code out=False] # Initialize the Lightning DataModule
+ 37 [mark out=False] ## Defining the CRNN architecture
+ 38 [code out=False] # Custom layer to make the reshape visible in torchinfo
+ 39 [mark out=False] ## Defining the Lightning Module
+ 40 [code out=False] class Lightning_CRNN(pl.LightningModule):
+ 41 [mark out=False] ## Training the model
+ 42 [code out=False] # Initialize the Lightning module
+ 43 [code out=True] # Visualize the model architecture.
+ 44 [mark out=False] ### Explanation of the LSTM Parameter Count
+ 45 [mark out=False] ### Checkpoint Recovery Configuration
+ 46 [code out=True] # ========== TRAINING CONFIGURATION ==========
+ 47 [mark out=False] ## Plotting the model's learning curves
+ 48 [code out=True] # Determine which metrics.csv to read based on checkpoint usage
+ 49 [mark out=False] ## Evaluating the best model on the test set
+ 50 [code out=True] trainer.test(model = lightning_model, datamodule = data_module, ckpt_path = 'best') # load the best model checkpoint
+ 51 [mark out=False] # 🎯 Student Activity: Environmental Sound Classification with ESC-50
+ 52 [mark out=False] ## Objective
+ 53 [mark out=False] ## Technical Requirements
+ 54 [mark out=False] ## Hints and Considerations
+ 55 [mark out=False] ## Deliverables
+ 56 [code out=True] # ESC-50: descarga, exploracion, dataset y augmentations
+ 57 [code out=True] # Entrenamiento CRNN en ESC-50 (50 clases)
+ 58 [code out=True] # Curvas + test + analisis breve
+ 59 [mark out=False] </details>

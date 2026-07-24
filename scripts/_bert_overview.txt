@@ -1,0 +1,96 @@
+cells 95
+  0 [mark out=False] *<small>Last updated: 2026-07-09 23:11:01 UTC | Student Version (No Solutions)</small>*
+  1 [mark out=False] # Multi-Label Text Classification with BERT and PyTorch Lightning
+  2 [mark out=False] > **Learning Objectives**
+  3 [mark out=False] ## Library Imports
+  4 [code out=False] import os
+  5 [code out=False] # Parametros para gráficos
+  6 [mark out=False] ## Dataset
+  7 [mark out=False] **Data exploration**: The `print` statement confirms whether the dataset file is already present on disk, avoiding a red
+  8 [code out=False] # Descargar la base de datos
+  9 [mark out=False] The full dataset is approximately 68.8 MB, small enough to load entirely into RAM as a Pandas DataFrame. Loading into me
+ 10 [code out=False] df = pd.read_csv("toxic_comments.csv")
+ 11 [mark out=False] Each row in the DataFrame contains the raw comment text in the `comment_text` column, followed by six binary label colum
+ 12 [mark out=False] **Data exploration**: We print the raw counts of toxic and clean comments to quantify the class imbalance before any sam
+ 13 [code out=False] LABEL_COLUMNS = df.columns.tolist()[2:]
+ 14 [mark out=False] The dataset is heavily imbalanced: clean comments far outnumber toxic ones. Training on the raw distribution would cause
+ 15 [code out=False] filter_df = pd.concat([
+ 16 [mark out=False] **Data exploration**: Printing the size of each split verifies that the 70/15/15 proportions were applied correctly and 
+ 17 [code out=False] train_frac, val_frac, test_frac = 0.7, 0.15, 0.15
+ 18 [code out=False] train_df.head()
+ 19 [code out=False] from matplotlib.ticker import ScalarFormatter
+ 20 [mark out=False] ## Preprocessing
+ 21 [mark out=False] Raw text must be converted into integer token IDs before it can be fed into BERT. We use the **BertTokenizer** that was 
+ 22 [code out=False] BERT_MODEL_NAME = 'bert-base-cased'
+ 23 [code out=False] tokenizer
+ 24 [mark out=False] ### Tokenizing an Example Sequence
+ 25 [code out=False] sample_row = train_df.iloc[5]
+ 26 [mark out=False] **Data exploration**: Printing a concrete example — the raw comment text and its label dictionary — grounds abstract col
+ 27 [code out=False] sample_comment = sample_row.comment_text
+ 28 [code out=False] encoding_sample = tokenizer.encode_plus(
+ 29 [code out=False] encoding_sample.input_ids
+ 30 [code out=False] encoding_sample.attention_mask
+ 31 [code out=False] encoding_sample["input_ids"].shape, encoding_sample["attention_mask"].shape
+ 32 [mark out=False] The tokenizer returns a dictionary with two key tensors:
+ 33 [mark out=False] **Data exploration**: Converting token IDs back to human-readable subword tokens lets us verify exactly how BERT tokeniz
+ 34 [code out=False] print(tokenizer.convert_ids_to_tokens(encoding_sample["input_ids"].squeeze()))
+ 35 [mark out=False] Notice the special tokens at the boundaries of every BERT input:
+ 36 [mark out=False] ### Maximum Sequence Length Analysis
+ 37 [code out=False] token_counts = []
+ 38 [code out=False] max(token_counts)
+ 39 [code out=False] sns.histplot(token_counts)
+ 40 [code out=False] # Definimos hiperparámetro de máximo número de tokens en la secuencia
+ 41 [mark out=False] ### Custom Dataset Module with Integrated Tokenization
+ 42 [code out=False] class ToxicCommentsDataset(Dataset):
+ 43 [mark out=False] ### Inspecting a Dataset Sample
+ 44 [code out=False] train_dataset = ToxicCommentsDataset(train_df, tokenizer, max_token_len=MAX_TOKEN_COUNT)
+ 45 [code out=False] sample_item["comment_text"]
+ 46 [code out=False] sample_item["labels"]
+ 47 [code out=False] sample_item["input_ids"].shape
+ 48 [mark out=False] ## Loading the Pre-trained BERT Model
+ 49 [code out=False] bert_model = BertModel.from_pretrained(BERT_MODEL_NAME, return_dict=True)
+ 50 [code out=False] bert_model.embeddings.token_type_embeddings
+ 51 [code out=False] bert_model
+ 52 [mark out=False] ### A note on `token_type_embeddings: Embedding(2, 768)`
+ 53 [mark out=False] ![bert_emb.png](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjwAAADiCAYAAABKpB3sAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQ
+ 54 [mark out=False] ![bert_model.png](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwoAAAKnCAYAAAAmzbqlAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+ 55 [mark out=False] ### Verifying Batch Shapes from the DataLoader
+ 56 [code out=False] sample_batch = next(iter(DataLoader(train_dataset, batch_size=8, num_workers=2)))
+ 57 [mark out=False] ### Sanity-Checking a Forward Pass Through BERT
+ 58 [code out=False] output = bert_model(sample_batch["input_ids"], sample_batch["attention_mask"])
+ 59 [code out=False] output.last_hidden_state.shape, output.pooler_output.shape
+ 60 [mark out=False] The hidden dimension of **768** is a core hyperparameter of `bert-base-cased` and determines the width of every layer in
+ 61 [code out=False] bert_model.config.hidden_size
+ 62 [mark out=False] ### PyTorch Lightning DataModule
+ 63 [code out=False] class ToxicCommentDataModule(pl.LightningDataModule):
+ 64 [code out=False] N_EPOCHS = 50
+ 65 [mark out=False] ### PyTorch Lightning Model Module (`ToxicCommentTagger`)
+ 66 [code out=False] class ToxicCommentTagger(pl.LightningModule):
+ 67 [mark out=False] ### Learning Rate Scheduler Configuration
+ 68 [code out=False] dummy_model = nn.Linear(2, 1)
+ 69 [code out=False] plt.plot(learning_rate_history, label="learning rate")
+ 70 [mark out=False] The plot makes the two-phase schedule visible:
+ 71 [mark out=False] **Configuration exploration**: We compute and print `steps_per_epoch` and `total_training_steps` because these numbers a
+ 72 [code out=False] steps_per_epoch=len(train_df) // BATCH_SIZE
+ 73 [mark out=False] We allocate **one-fifth of the total training steps** as the warm-up budget. This is a common rule of thumb for BERT fin
+ 74 [code out=False] warmup_steps = total_training_steps // 5
+ 75 [mark out=False] **Data exploration**: We print the per-class positive weight to make the class imbalance visible at the label level. A l
+ 76 [code out=False] pos_weight = (len(train_df) - train_df[LABEL_COLUMNS].sum()) / train_df[LABEL_COLUMNS].sum()
+ 77 [code out=False] model = ToxicCommentTagger(
+ 78 [mark out=False] ### Multi-Label Classification as Independent Binary Classifiers
+ 79 [code out=False] criterion = nn.BCELoss()
+ 80 [code out=False] torch.sigmoid(prediction)
+ 81 [code out=False] criterion(torch.sigmoid(prediction), labels)
+ 82 [mark out=False] ## Training
+ 83 [mark out=False] ### Training Callbacks
+ 84 [code out=False] logger = CSVLogger(save_dir="logs-bert-GRUPOX/", name="week3-bert")
+ 85 [mark out=False] **Training observability**: The `SimpleEpochProgressCallback` replaces the default Lightning progress bar with a minimal
+ 86 [code out=False] import time
+ 87 [mark out=False] ### Starting the Training Loop
+ 88 [code out=False] trainer = pl.Trainer(
+ 89 [code out=False] trainer.fit(model, data_module)
+ 90 [code out=False] # Evaluate on the test set using the best checkpoint — no manual loops needed
+ 91 [code out=False] import glob
+ 92 [mark out=False] ## Predictions
+ 93 [mark out=False] We apply the trained model to a set of held-out test comments that were not seen during training or validation. A **prob
+ 94 [code out=False] THRESHOLD = 0.3

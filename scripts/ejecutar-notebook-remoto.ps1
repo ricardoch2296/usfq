@@ -1,22 +1,30 @@
-# Ejecuta un notebook en el contenedor GPU del servidor U.
-# Uso: .\scripts\ejecutar-notebook-remoto.ps1 talleres\complexcnn_finetune.ipynb
+# Ejecuta un .ipynb en el servidor U (GPU) y baja resultados a local.
+# Uso:
+#   .\scripts\ejecutar-notebook-remoto.ps1 talleres\complexcnn_finetune.ipynb
+#   .\scripts\ejecutar-notebook-remoto.ps1 talleres\simplecnn.ipynb -Esperar
+#   .\scripts\ejecutar-notebook-remoto.ps1 talleres\complexcnn_finetune.ipynb -Esperar -IncluirDatos
 
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$Notebook
+    [Parameter(Mandatory = $true, Position = 0)]
+    [string]$Notebook,
+
+    [switch]$Esperar,
+    [switch]$IncluirDatos,
+    [switch]$SoloDescargar
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Test-Path "$RepoRoot\.env.prod")) {
-    $RepoRoot = Split-Path $PSScriptRoot -Parent
-}
+$RepoRoot = Split-Path $PSScriptRoot -Parent
 $EnvFile = Join-Path $RepoRoot ".env.prod"
 
+if (-not (Test-Path $EnvFile)) {
+    throw "No existe .env.prod en la raiz del repo."
+}
+
 function Get-EnvValue($name) {
-    Get-Content $EnvFile | Where-Object { $_ -match "^\s*$name=" } | ForEach-Object {
-        ($_ -split "=", 2)[1].Trim()
-    }
+    $line = Get-Content $EnvFile | Where-Object { $_ -match "^\s*$name=" } | Select-Object -First 1
+    if (-not $line) { return $null }
+    ($line -split "=", 2)[1].Trim()
 }
 
 function Resolve-ServerIp($serverName) {
@@ -33,7 +41,7 @@ function Resolve-ServerIp($serverName) {
         "Work Station Lab 03" = "172.21.230.23"
     }
     if ($map.ContainsKey($serverName)) { return $map[$serverName] }
-    throw "Servidor desconocido: $serverName. Ver servidores.md en la skill servidor-u-gpu."
+    throw "Servidor desconocido: $serverName"
 }
 
 $serverName = Get-EnvValue "SSH_SERVER_NAME"
@@ -46,6 +54,9 @@ $password = Get-EnvValue "SSH_PASSWORD"
 $container = Get-EnvValue "DOCKER_CONTAINER"
 $workdir = Get-EnvValue "REMOTE_WORKDIR"
 $wakeCmd = Get-EnvValue "SERVER_WAKE_CMD"
+if (-not $wakeCmd) { $wakeCmd = "jtoken" }
+
+if (-not $password) { throw "Falta SSH_PASSWORD en .env.prod" }
 
 $plink = "C:\Program Files\PuTTY\plink.exe"
 $pscp = "C:\Program Files\PuTTY\pscp.exe"
@@ -53,38 +64,127 @@ $hostKey = "SHA256:D8A6iA6lCo7QpNTRgOmzqLKF3V+yXv302SUg/HYPaaY"
 
 $notebookPath = Resolve-Path $Notebook
 $notebookName = Split-Path $notebookPath -Leaf
-$remoteNotebook = "$workdir/talleres/$notebookName"
+$baseName = [System.IO.Path]::GetFileNameWithoutExtension($notebookName)
 
-Write-Host "Subiendo $notebookName al servidor..."
-& $pscp -batch -hostkey $hostKey -pw $password "$notebookPath" "${user}@${hostIp}:${remoteNotebook}"
+# Ruta relativa dentro de talleres/ (si aplica)
+$rel = $notebookPath.Path
+$talleresRoot = Join-Path $RepoRoot "talleres"
+if ($rel.StartsWith($talleresRoot)) {
+    $relUnderTalleres = $rel.Substring($talleresRoot.Length).TrimStart('\', '/')
+} else {
+    $relUnderTalleres = $notebookName
+}
 
-$remoteScript = @"
+$remoteTalleres = "$workdir/talleres"
+$remoteNotebook = "$remoteTalleres/$relUnderTalleres".Replace('\', '/')
+$remoteDir = (Split-Path $remoteNotebook -Parent).Replace('\', '/')
+$remoteLog = "$remoteDir/${baseName}.log"
+$remoteDone = "$remoteDir/${baseName}.DONE"
+$tmuxSession = "nb-$baseName"
+
+function Invoke-Remote($cmd) {
+    & $plink -batch -hostkey $hostKey -ssh "${user}@${hostIp}" -pw $password $cmd
+    if ($LASTEXITCODE -ne 0) { throw "Error remoto: $cmd" }
+}
+
+function Sync-FromRemote {
+    param([string]$RemotePath, [string]$LocalPath)
+    $localParent = Split-Path $LocalPath -Parent
+    if (-not (Test-Path $localParent)) {
+        New-Item -ItemType Directory -Path $localParent -Force | Out-Null
+    }
+    & $pscp -batch -hostkey $hostKey -pw $password -r "${user}@${hostIp}:${RemotePath}" "$LocalPath" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  (no encontrado en remoto: $RemotePath)"
+    } else {
+        Write-Host "  Descargado: $LocalPath"
+    }
+}
+
+Write-Host "Servidor: $serverName ($hostIp)"
+Write-Host "Notebook local:  $notebookPath"
+Write-Host "Notebook remoto: $remoteNotebook"
+
+if (-not $SoloDescargar) {
+    Write-Host "`n[1/4] Subiendo notebook..."
+    Invoke-Remote "mkdir -p `"$remoteDir`""
+    & $pscp -batch -hostkey $hostKey -pw $password "$notebookPath" "${user}@${hostIp}:${remoteNotebook}"
+    if ($LASTEXITCODE -ne 0) { throw "Fallo al subir notebook" }
+
+    if ($IncluirDatos) {
+        Write-Host "`n[2/4] Subiendo datos (datacifar/ y talleres/data/)..."
+        Invoke-Remote "mkdir -p `"$remoteTalleres/datacifar`" `"$remoteTalleres/data`""
+        $datacifar = Join-Path $RepoRoot "datacifar"
+        $tarFile = Join-Path $datacifar "cifar-10-python.tar.gz"
+        if (Test-Path $tarFile) {
+            & $pscp -batch -hostkey $hostKey -pw $password "$tarFile" "${user}@${hostIp}:${remoteTalleres}/datacifar/"
+        } elseif (Test-Path $datacifar) {
+            & $pscp -batch -hostkey $hostKey -pw $password -r "$datacifar" "${user}@${hostIp}:${remoteTalleres}/datacifar"
+        }
+        $localData = Join-Path $talleresRoot "data"
+        if (Test-Path $localData) {
+            & $pscp -batch -hostkey $hostKey -pw $password -r "$localData" "${user}@${hostIp}:${remoteTalleres}/data"
+        }
+    } else {
+        Write-Host "`n[2/4] Datos: omitido (usa -IncluirDatos para subir datacifar/ o talleres/data/)"
+    }
+
+    Write-Host "`n[3/4] Lanzando ejecucion en GPU (tmux: $tmuxSession)..."
+    $containerPattern = if ($container) { $container.Replace('-', '_') } else { "colab_$user" }
+    $remoteRun = @"
 set -e
-$wakeCmd || true
-mkdir -p $workdir/talleres
-CONTAINER=`$(docker ps --format '{{.Names}}' | grep -E 'colab.*$user|$container' | head -1)
-if [ -z "`$CONTAINER" ]; then
-  echo "No se encontro contenedor colab para $user"
-  docker ps --format '{{.Names}}'
-  exit 1
+$wakeCmd 2>/dev/null || true
+CONTAINER=`$(docker ps --format '{{.Names}}' | grep -iE 'colab_${user}|colab.*${user}' | head -1)
+RUNNER='cd `"$remoteDir`" && pip3 install --user --break-system-packages -q torch torchvision lightning papermill torchmetrics rich 2>/dev/null || pip3 install --user -q torch torchvision lightning papermill torchmetrics rich
+python3 -c "import torch; print(\"CUDA:\", torch.cuda.is_available())"
+if [ -d `"$remoteTalleres/datacifar`" ] && [ ! -d ./data/cifar-10-batches-py ]; then mkdir -p ./data && cp `"$remoteTalleres/datacifar/cifar-10-python.tar.gz`" ./data/ 2>/dev/null || true; fi
+tmux kill-session -t $tmuxSession 2>/dev/null || true
+rm -f `"$remoteDone`"
+tmux new-session -d -s $tmuxSession "python3 -m papermill `"$notebookName`" `"$notebookName`" 2>&1 | tee `"$remoteLog`"; echo done > `"$remoteDone`""'
+if [ -n "`$CONTAINER" ]; then
+  echo Contenedor: `$CONTAINER
+  docker exec `$CONTAINER bash -lc "`$RUNNER"
+else
+  echo "Sin contenedor colab_$user; ejecutando en host H200"
+  bash -lc "`$RUNNER"
 fi
-echo "Contenedor: `$CONTAINER"
-docker exec `$CONTAINER bash -lc '
-  cd $workdir/talleres
-  pip install -q lightning papermill torchmetrics rich 2>/dev/null || pip install lightning papermill torchmetrics rich
-  python -c "import torch; print(\"CUDA:\", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"\")"
-  tmux has-session -t nbrun 2>/dev/null && tmux kill-session -t nbrun || true
-  tmux new-session -d -s nbrun "papermill $notebookName ${notebookName%.ipynb}_out.ipynb 2>&1 | tee ${notebookName%.ipynb}.log"
-  echo "Notebook corriendo en tmux sesion nbrun"
-  echo "Ver progreso: tmux attach -t nbrun"
-  echo "Ver log: tail -f $workdir/talleres/${notebookName%.ipynb}.log"
-'
+echo OK sesion $tmuxSession
 "@
+    Invoke-Remote $remoteRun
+} else {
+    Write-Host "`nModo solo descarga (sin subir ni ejecutar)."
+}
 
-Write-Host "Lanzando ejecucion en GPU (tmux nbrun)..."
-& $plink -batch -hostkey $hostKey -ssh "${user}@${hostIp}" -pw $password $remoteScript
+if ($Esperar -or $SoloDescargar) {
+    Write-Host "`nEsperando fin de ejecucion..."
+    $maxWait = 7200
+    $elapsed = 0
+    while ($elapsed -lt $maxWait) {
+        $check = & $plink -batch -hostkey $hostKey -ssh "${user}@${hostIp}" -pw $password "test -f $remoteDone && echo READY || echo WAIT"
+        if ($check -match "READY") { break }
+        Start-Sleep -Seconds 30
+        $elapsed += 30
+        Write-Host "  ... $($elapsed)s"
+    }
+    if ($elapsed -ge $maxWait) {
+        Write-Host "Timeout. Revisa: ssh $hostAlias -> tmux attach -t $tmuxSession"
+        exit 1
+    }
+}
 
-Write-Host ""
-Write-Host "Listo. Para ver progreso en el servidor:"
-Write-Host "  ssh $hostAlias"
-Write-Host "  tmux attach -t nbrun"
+Write-Host "`n[4/4] Bajando resultados a local..."
+Sync-FromRemote $remoteNotebook $notebookPath.Path
+
+$localNotebookDir = Split-Path $notebookPath.Path -Parent
+Sync-FromRemote "$remoteDir/logs" (Join-Path $localNotebookDir "logs")
+Sync-FromRemote "$remoteDir/data" (Join-Path $localNotebookDir "data")
+Sync-FromRemote "$remoteDir/lightning_logs" (Join-Path $localNotebookDir "lightning_logs")
+Sync-FromRemote "$remoteTalleres/logs" (Join-Path $talleresRoot "logs")
+Sync-FromRemote "$remoteLog" (Join-Path $localNotebookDir "${baseName}.log")
+
+Write-Host "`nListo."
+if (-not $Esperar -and -not $SoloDescargar) {
+    Write-Host "Ejecutando en segundo plano. Cuando termine:"
+    Write-Host "  .\scripts\ejecutar-notebook-remoto.ps1 `"$Notebook`" -SoloDescargar -Esperar"
+    Write-Host "O: ssh $hostAlias -> tmux attach -t $tmuxSession"
+}

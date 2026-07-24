@@ -28,7 +28,9 @@ alwaysApply: true
 
 - Código simple; **sin type hints** salvo que el curso o el taller los exijan.
 - PEP 8 básico; nada de anotaciones elaboradas ni dataclasses si no hacen falta.
-- Notebooks: celdas concisas; markdown solo para respuestas que pida el enunciado.
+- Notebooks: celdas concisas; markdown **solo** para respuestas que pida el enunciado.
+- El notebook debe tener **outputs** de ejecución si el taller lo requiere (gráficas, métricas).
+- No añadir celdas extra de explicación, conclusiones ni “análisis de resultados” no pedidos.
 - `if __name__ == "__main__":` solo en scripts ejecutables sueltos.
 - Entorno: **`conda activate usfq`** antes de ejecutar.
 

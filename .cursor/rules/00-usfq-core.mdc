@@ -40,8 +40,33 @@ talleres/    # archivos del taller (notebooks, scripts, PDFs, etc.)
 - Indicar cómo ejecutar con Conda (`usfq`) cuando aplique.
 - Explicar antes de implementar solo si el usuario lo pide o el ejercicio es largo.
 
+## Entrega de talleres (notebooks y deberes)
+
+Un taller **no está resuelto** solo porque el código esté escrito. Hace falta lo que pida el enunciado, sin más.
+
+### Qué cuenta como entregable completo
+
+- Notebook o script **ejecutado** con outputs visibles (métricas, gráficas, prints) cuando el taller lo requiera.
+- **Preguntas del enunciado** respondidas; si son conceptuales, en celdas markdown **breves** (2–4 líneas en tus palabras).
+- Código de la plantilla del profe: **mantenerlo**; no reescribirlo si ya cumple.
+
+### Tono de entrega (no parecer IA)
+
+- Respuestas cortas y directas; nada de ensayos, listas enormes ni introducciones tipo “En este laboratorio exploraremos…”.
+- No agregar README, conclusiones generales, análisis extra ni celdas markdown que no pidan.
+- No inflar comentarios en el código ni docstrings largos.
+- No inventar resultados: si no se corrió el entrenamiento, decirlo; no fabricar métricas.
+- Si la plantilla trae un hiperparámetro para experimentar (ej. `num_blocks_to_freeze`), usar el valor pedido o el que el estudiante probó; no documentar de más.
+
+### GPU y ejecución
+
+- Entrenamientos pesados: servidor U (`/servidor-u-gpu`) o Colab si el profe lo permite.
+- Local (`conda activate usfq`) solo si alcanza para el ejercicio.
+
 ## Evitar
 
 - Librerías o patrones avanzados no vistos en el curso.
 - Documentación, README o archivos extra no solicitados.
+- Entregar notebook sin correr cuando se esperan outputs.
+- Texto de respuestas con tono de chatbot o demasiado pulido.
 - Modificar `.cursor/` o archivos globales del repo sin permiso.

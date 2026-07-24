@@ -33,6 +33,7 @@ usfq/
 | `/explicar-codigo` | Entender código sin modificarlo |
 | `/revisar-entrega` | Revisar antes de entregar |
 | `/servidor-u-gpu` | Conectar al servidor U (GPU, SSH, Docker, tmux) |
+| `/ejecutar-notebook-remoto` | Ejecutar un `.ipynb` en GPU y bajar resultados a local |
 
 ## GitHub
 

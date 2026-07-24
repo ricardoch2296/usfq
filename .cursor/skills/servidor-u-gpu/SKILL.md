@@ -65,9 +65,8 @@ Tras conectar por SSH:
 ## Ejecutar talleres con GPU
 
 1. Revisar en local (`talleres/`).
-2. Subir o editar en remoto.
-3. Correr en el contenedor (`python` / notebook).
-4. Entrenamientos largos → **tmux**.
+2. Ejecutar remoto con skill **`/ejecutar-notebook-remoto`** o script `scripts/ejecutar-notebook-remoto.ps1`.
+3. Entrenamientos largos → usar `-Esperar` o tmux manual.
 
 ```bash
 nvidia-smi

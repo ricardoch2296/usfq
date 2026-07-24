@@ -45,11 +45,14 @@ No inventar requisitos del profesor.
 
 - Verificar cumplimiento punto por punto.
 - Comprobar que no hay archivos ni funcionalidad extra no pedida.
+- Confirmar que el notebook tiene **outputs** si la entrega lo exige.
+- Respuestas markdown: breves, en español, sin tono de IA ni relleno.
 - Indicar cómo ejecutar o correr el notebook.
 
 ### 5. Cerrar
 
-- Resumen breve de qué se entregó (no ensayo largo).
+- Resumen breve de qué falta para entregar (ej. “falta correr celdas” / “falta responder pregunta X”).
+- No declarar “listo para entregar” si no hay outputs ni respuestas pedidas.
 
 ## Evitar
 
